@@ -70,7 +70,7 @@
 
         <p-search
                 v-model="selectedInsuranceName"
-                :options="insuranceDataSimple"
+                :options="insuranceOptions"
                 placeholder="Select Insurance Provider"
                 filter="true"
                 showClear="true"
@@ -83,7 +83,14 @@
             </template>
 
             <template #option="slotProps">
-                {{ slotProps.option }}
+                <!-- Self Pay first, with a divider line under it (only when selfPayFirst is enabled) -->
+                <div
+                    v-if="slotProps.option === lastSelfPayOption"
+                    style="box-sizing: border-box; flex: 1 1 auto; width: calc(100% + 1.5rem); margin: -0.5rem -0.75rem; padding: 0.5rem 0.75rem; border-bottom: 2px solid #bfc4cf;"
+                >
+                    {{ slotProps.option }}
+                </div>
+                <template v-else>{{ slotProps.option }}</template>
             </template>
         </p-search>
 
@@ -91,5 +98,24 @@
     </div>
 
 
+    </div>
+
+    <!-- Member ID: required for any insurance except Self Pay -->
+    <div class="mf-grid-2" style="margin-top: 30px;" v-if="zip.length == 5 && requiresMemberId">
+    <div class="mf-input-field">
+        <label for="mf-insurance-member-id" class="mf-input-label">What is your insurance member ID number?<span class="required">*</span></label>
+        <div class="mf-input-wrapper">
+            <i class="fas fa-id-card mf-input-icon"></i>
+            <input
+                type="text"
+                id="mf-insurance-member-id"
+                name="insurance_member_id"
+                v-model="insuranceMemberId"
+                placeholder="Member ID"
+                autocomplete="off"
+                required
+            />
+        </div>
+    </div>
     </div>
 </div>

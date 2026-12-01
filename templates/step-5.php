@@ -86,7 +86,7 @@
 
                     <div class="mf-therapist-actions">
                          <div class="mf-next-availability">
-                            Next Available: <strong>{{ formatSlotDate(slots[0]) }}</strong>
+                            Next Available: <strong>{{ formatSlotDate(slots[0]) }}, {{ formatSlotTime(slots[0]) }}</strong>
                         </div>
                         <button type="button"
                                 class="mf-see-all-availability-btn"

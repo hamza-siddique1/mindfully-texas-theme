@@ -156,6 +156,8 @@ const app = createApp({
         birthDate: '',
       },
       age: 0,
+      insuranceMemberId: "",
+      selfPayFirst: true,
       // Parent/guardian details, collected only when the client is under 18
       guardianInfo: {
         firstName: "",
@@ -263,6 +265,27 @@ const app = createApp({
 
     isMinor() {
       return this.age < 18;
+    },
+
+    // Member ID is required for any insurance except Self Pay / uninsured
+    requiresMemberId() {
+      return !!this.selectedInsuranceName && !this.isSelfPayInsurance(this.selectedInsuranceName);
+    },
+
+    // Self Pay first (when enabled), everything else after in original order
+    insuranceOptions() {
+      const list = this.insuranceDataSimple || [];
+      if (!this.selfPayFirst) return list;
+      const selfPay = list.filter((n) => this.isSelfPayInsurance(n));
+      const others = list.filter((n) => !this.isSelfPayInsurance(n));
+      return [...selfPay, ...others];
+    },
+
+    // The divider line is drawn under this option
+    lastSelfPayOption() {
+      if (!this.selfPayFirst) return null;
+      const selfPay = (this.insuranceDataSimple || []).filter((n) => this.isSelfPayInsurance(n));
+      return selfPay.length ? selfPay[selfPay.length - 1] : null;
     },
 
     prevBtnDisabled() {
@@ -632,6 +655,7 @@ const app = createApp({
         email: this.email,
         dob: this.clientInfo.birthDate,
         insurance: this.selectedInsuranceName,
+        insurance_member_id: this.requiresMemberId ? this.insuranceMemberId.trim() : '',
         form: 'schedule',
         page_url: window.location.origin + window.location.pathname,
         service: this.selectedService,
@@ -639,7 +663,7 @@ const app = createApp({
         gender: this.clientInfo.gender,
         zipcode: this.zip,
         location: locationName,
-        date: this.getSlotDateTime(slot).date,
+        date: this.getSlotDateTime(slot).isoDate,
         time: this.getSlotDateTime(slot).time,
         clinician: (clinician?.name || '').split(',')[0].trim(),
 
@@ -685,6 +709,7 @@ const app = createApp({
       return {
         date: `${p.day}.${p.month}.${p.year}`,
         time: `${h % 12 || 12}:${p.minute} ${h >= 12 ? 'PM' : 'AM'}`,
+        isoDate: `${p.year}-${p.month}-${p.day}`,
       };
     },
 
@@ -735,6 +760,14 @@ const app = createApp({
         this.selectedIssues = [issueId];
       }
     },
+    isSelfPayInsurance(name) {
+      return /self[\s-]?pay|uninsured|no insurance|private pay/i.test(String(name || ''));
+    },
+
+    basicInfoFieldsFilled() {
+      return this.clientInfo.birthDate != '' && this.age >= 3 && this.clientInfo.gender != '' && this.zip != '' && this.zip_code_msg == '' && this.selectedInsuranceName != '';
+    },
+
     validateClientInfo() {
 
       const errors = {};
@@ -1169,16 +1202,9 @@ const app = createApp({
 
         const excludedIds = [26, 27, 29, 113];
 
-        const filtered = this.insuranceData.filter(
+        this.insuranceData = this.insuranceData.filter(
             item => !excludedIds.includes(item.id)
         );
-
-        const customInsurance = {
-            id: 9999,
-            name: "Uninsured/No Insurance/Private Pay",
-        };
-
-        this.insuranceData = [...filtered, customInsurance];
 
         this.insuranceDataSimple = this.insuranceData.map(item => item.payerName);
         this.zip_code_msg = '';
@@ -1485,8 +1511,10 @@ const app = createApp({
           message: "Please select at least one issue you're facing.",
         },
         "Basic Info": {
-          valid: () => this.clientInfo.birthDate != '' && this.age >= 3 && this.clientInfo.gender != '' && this.zip != '' && this.zip_code_msg == '' && this.selectedInsuranceName != '',
-          message: "Please fill in all the fields."
+          valid: () => this.basicInfoFieldsFilled() && (!this.requiresMemberId || this.insuranceMemberId.trim() !== ''),
+          message: () => this.basicInfoFieldsFilled()
+            ? "Please enter your insurance member ID number."
+            : "Please fill in all the fields."
         },
         "Therapy Type": {
           valid: () => this.selectedAppointmentType != '',
