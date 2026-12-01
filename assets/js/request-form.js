@@ -84,6 +84,7 @@ const app = createApp({
       locationsData: [],
       nearestLocationId: '',
       insuranceDataSimple: [],
+      insuranceTags: [],
       availableSlots: [],
       groupedSlots: [],
       sortedSlots: [],
@@ -282,6 +283,15 @@ const app = createApp({
     },
 
     // The divider line is drawn under this option
+    // Lowercased insurance name -> tag, for the dropdown badges
+    insuranceTagMap() {
+      return new Map(
+        this.insuranceTags
+          .filter((item) => item.tag)
+          .map((item) => [item.name.trim().toLowerCase(), item.tag])
+      );
+    },
+
     lastSelfPayOption() {
       if (!this.selfPayFirst) return null;
       const selfPay = (this.insuranceDataSimple || []).filter((n) => this.isSelfPayInsurance(n));
@@ -764,6 +774,22 @@ const app = createApp({
       return /self[\s-]?pay|uninsured|no insurance|private pay/i.test(String(name || ''));
     },
 
+    getInsuranceTag(name) {
+      const tag = this.insuranceTagMap.get(String(name || '').trim().toLowerCase());
+      if (!tag) return null;
+
+      const labels = {
+        'commercial': 'Commercial',
+        'self pay': 'Self Pay',
+      };
+
+      return {
+        label: labels[tag] || tag,
+        // "dual (dsnp)" -> "mf-plan-tag--dual-dsnp"
+        className: `mf-plan-tag--${tag.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`,
+      };
+    },
+
     basicInfoFieldsFilled() {
       return this.clientInfo.birthDate != '' && this.age >= 3 && this.clientInfo.gender != '' && this.zip != '' && this.zip_code_msg == '' && this.selectedInsuranceName != '';
     },
@@ -773,8 +799,8 @@ const app = createApp({
       const errors = {};
 
       if (this.isMinor) {
-        if (!this.clientInfo.firstName) errors.firstName = "Client's first name is required.";
-        if (!this.clientInfo.lastName) errors.lastName = "Client's last name is required.";
+        if (!this.clientInfo.firstName) errors.firstName = "Child's first name is required.";
+        if (!this.clientInfo.lastName) errors.lastName = "Child's last name is required.";
         if (!this.guardianInfo.firstName.trim()) errors.guardianFirstName = "Your first name is required.";
         if (!this.guardianInfo.lastName.trim()) errors.guardianLastName = "Your last name is required.";
         if (!this.email) errors.email = "Your email is required.";
@@ -883,6 +909,7 @@ const app = createApp({
         this.servicesData = responseData.services;
         this.issuesData = responseData.specialties;
         this.insuranceData = responseData.insurancePlans;
+        this.insuranceTags = responseData.insuranceTags || [];
 
         let parsed;
         try {
@@ -1459,6 +1486,32 @@ const app = createApp({
         timeZone: slot.timezone || 'America/New_York',
       });
       return `${fmt.format(start)} - ${fmt.format(end)}`;
+    },
+
+    // Compact slot label, e.g. "Mon 11/23, 12:00 PM"
+    formatSlotShort(slot) {
+      if (!slot?.start) return '';
+      const timeZone = slot.timezone || 'America/New_York';
+      const start = new Date(slot.start);
+      const day = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone }).format(start);
+      const date = new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', timeZone }).format(start);
+      const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone }).format(start);
+      return `${day} ${date}, ${time}`;
+    },
+
+    // The office closest to the user across all of a clinician's slots
+    getNearestOffice(slots) {
+      const offices = (slots || []).flatMap((slot) => slot.offices || []);
+      const miles = (o) => this.distanceByLocationId[String(o.locationId)] ?? Infinity;
+      return offices.reduce((best, o) => (!best || miles(o) < miles(best) ? o : best), null);
+    },
+
+    // City and ZIP of an office, from the Healthie locations list
+    getOfficeAddress(office) {
+      const match = this.locationsByDistance.find(
+        (l) => String(l.healthieLocationId) === String(office?.locationId)
+      );
+      return [match?.address?.city, match?.address?.postalCode].filter(Boolean);
     },
 
     formatLocation(address) {

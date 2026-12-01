@@ -87,7 +87,7 @@ get_header();
             <i class="fas fa-user mf-input-icon"></i>
             <input
               type="text"
-              :placeholder="isMinor ? 'Client\'s First Name *' : 'First Name *'"
+              :placeholder="isMinor ? 'Child\'s First Name *' : 'First Name *'"
               required
               v-model="clientInfo.firstName"
             />
@@ -98,7 +98,7 @@ get_header();
             <i class="fas fa-user mf-input-icon"></i>
             <input
               type="text"
-              :placeholder="isMinor ? 'Client\'s Last Name *' : 'Last Name *'"
+              :placeholder="isMinor ? 'Child\'s Last Name *' : 'Last Name *'"
               required
               v-model="clientInfo.lastName"
             />

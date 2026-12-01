@@ -536,6 +536,43 @@ border-color var(--transition-fast) !important, color var(--transition-fast) !im
 .mf-toggle-availability-btn[aria-expanded="true"] .mf-btn-icon {
   transform: rotate(180deg) !important;
 }
+/* --- Insurance dropdown option tags --- */
+.mf-plan-option {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-width: 0;
+}
+.mf-plan-option--divider {
+  box-sizing: border-box;
+  width: calc(100% + 1.5rem);
+  margin: -0.5rem -0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 2px solid #bfc4cf;
+}
+.mf-plan-tag {
+  flex-shrink: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full);
+  background-color: #4b5563;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.mf-plan-tag--commercial { background-color: #000; }
+.mf-plan-tag--dual-dsnp { background-color: #9333ea; }
+.mf-plan-tag--eap { background-color: #b8902f; }
+.mf-plan-tag--medicare { background-color: #e8150c; }
+.mf-plan-tag--medicaid { background-color: #0b24fb; }
+.mf-plan-tag--marketplace { background-color: #0f766e; }
+.mf-plan-tag--military { background-color: #4d5d2a; }
+.mf-plan-tag--tpa { background-color: #475569; }
+.mf-plan-tag--self-pay { background-color: #15803d; }
+
 .mf-tag-insurance-status {
   font-size: 0.8rem;
   font-weight: 500;
@@ -1851,3 +1888,82 @@ span.required {
 .mf-referral-options { display: flex; gap: 24px; margin: 8px 0 16px; }
 .mf-referral-radio { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .mf-referral-radio input { width: auto; margin: 0; }
+
+/* Clinician card: office details and next available footer */
+.mf-therapist-accordion .mf-therapist-card { padding: 0; }
+.mf-therapist-card .mf-card-content { padding: 24px; align-items: flex-start; }
+.mf-therapist-card .mf-therapist-image-wrapper { width: 112px; height: 112px; }
+.mf-therapist-card .mf-therapist-info-wrapper { min-width: 0; }
+.mf-therapist-card .mf-therapist-bio { margin: 0; }
+.mf-therapist-card .mf-therapist-meta { flex-direction: column; gap: 12px; margin-top: 16px; }
+
+.mf-office { display: flex; align-items: flex-start; gap: 12px; }
+.mf-office-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+.mf-office-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    color: var(--text-dark);
+    line-height: 1.4;
+}
+.mf-office-distance {
+    padding: 2px 10px;
+    border-radius: var(--radius-full);
+    background: var(--primary-light);
+    color: var(--primary-text);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+.mf-office-address {
+    margin: 2px 0 0;
+    font-style: normal;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text-grey);
+}
+
+.mf-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-color);
+    background: var(--bg-light);
+}
+.mf-next-opening { display: flex; flex-direction: column; gap: 2px; }
+.mf-next-opening-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-grey);
+}
+.mf-next-opening-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+.mf-next-opening-date i { color: var(--primary); }
+
+@media (max-width: 768px) {
+    .mf-therapist-card .mf-card-content { align-items: center; padding: 20px 16px; }
+    .mf-office { flex-direction: column; align-items: center; gap: 8px; }
+    .mf-office-heading { justify-content: center; }
+    .mf-card-footer { flex-direction: column; padding: 16px; text-align: center; }
+    .mf-next-opening { align-items: center; }
+}

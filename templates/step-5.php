@@ -36,7 +36,8 @@
                     <div class="mf-therapist-image-wrapper">
                         <img :src="getThumbnail(clinician.thumbnail_url)"
                             :alt="clinician.name"
-                            class="mf-counselor-image">
+                            class="mf-counselor-image"
+                            @error.once="$event.target.src = getThumbnail()">
                     </div>
                 </a>
 
@@ -62,18 +63,22 @@
                                     </span>
                                 </div>
                             </div>
-                            <div v-if="selectedAppointmentType === 'in_office'">
-                                <strong>Office Location</strong>
-                                <div class="mf-therapist-tags">
-                                    <span class="mf-tag">{{ slots[0].telehealthAvailable ? 'Telehealth' : (slots[0].offices?.[0]?.location || 'In Person') }}</span>
-                                    <span v-if="distance !== null">
-                                    {{ distance < 5
-                                        ? 'Less than 5 miles away'
-                                        : `${Math.round(distance)} miles away` }}
-                                    </span>
+                            <div class="mf-office" v-if="selectedAppointmentType === 'in_office'">
+                                <i class="fa-solid fa-location-dot mf-office-icon" aria-hidden="true"></i>
+                                <div>
+                                    <div class="mf-office-heading">
+                                        <strong>{{ getNearestOffice(slots)?.location || 'In Person' }}</strong>
+                                        <span class="mf-office-distance" v-if="distance !== null">
+                                            {{ distance < 5
+                                                ? 'Less than 5 miles away'
+                                                : `${Math.round(distance)} miles away` }}
+                                        </span>
+                                    </div>
+                                    <address class="mf-office-address" v-if="getOfficeAddress(getNearestOffice(slots)).length">
+                                        {{ getOfficeAddress(getNearestOffice(slots)).join(', ') }}
+                                    </address>
                                 </div>
                             </div>
-                                    </br>
                             <div v-if="selectedInsurance == 9999">
                                 <strong>Private Pay Rate</strong>
                                 <div class="mf-therapist-tags">
@@ -84,18 +89,23 @@
                         </div>
                     </div>
 
-                    <div class="mf-therapist-actions">
-                         <div class="mf-next-availability">
-                            Next Available: <strong>{{ formatSlotDate(slots[0]) }}, {{ formatSlotTime(slots[0]) }}</strong>
-                        </div>
-                        <button type="button"
-                                class="mf-see-all-availability-btn"
-                                @click="toggleAvailability(clinician.id)"
-                                :aria-expanded="isExpanded(clinician.id)">
-                            {{ isExpanded(clinician.id) ? 'Hide Availability' : 'See All Availability' }}
-                        </button>
-                    </div>
                 </div>
+            </div>
+
+            <div class="mf-card-footer">
+                <div class="mf-next-opening">
+                    <span class="mf-next-opening-label">Next available</span>
+                    <span class="mf-next-opening-date">
+                        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                        {{ formatSlotShort(slots[0]) }}
+                    </span>
+                </div>
+                <button type="button"
+                        class="mf-see-all-availability-btn"
+                        @click="toggleAvailability(clinician.id)"
+                        :aria-expanded="isExpanded(clinician.id)">
+                    {{ isExpanded(clinician.id) ? 'Hide Availability' : 'See All Availability' }}
+                </button>
             </div>
 
             <div class="mf-availability-slots-wrapper">

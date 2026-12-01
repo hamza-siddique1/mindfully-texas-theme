@@ -85,12 +85,18 @@
             <template #option="slotProps">
                 <!-- Self Pay first, with a divider line under it (only when selfPayFirst is enabled) -->
                 <div
-                    v-if="slotProps.option === lastSelfPayOption"
-                    style="box-sizing: border-box; flex: 1 1 auto; width: calc(100% + 1.5rem); margin: -0.5rem -0.75rem; padding: 0.5rem 0.75rem; border-bottom: 2px solid #bfc4cf;"
+                    class="mf-plan-option"
+                    :class="{ 'mf-plan-option--divider': slotProps.option === lastSelfPayOption }"
                 >
-                    {{ slotProps.option }}
+                    <span>{{ slotProps.option }}</span>
+                    <span
+                        v-if="getInsuranceTag(slotProps.option)"
+                        class="mf-plan-tag"
+                        :class="getInsuranceTag(slotProps.option).className"
+                    >
+                        {{ getInsuranceTag(slotProps.option).label }}
+                    </span>
                 </div>
-                <template v-else>{{ slotProps.option }}</template>
             </template>
         </p-search>
 

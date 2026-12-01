@@ -415,6 +415,16 @@
                 "id": "019f28b5-c4b9-7130-a47b-21593cb76428",
                 "payerName": "Self-Pay"
             }
+        ],
+        "insuranceTags": [
+            {
+                "name": "Aetna",
+                "tag": "commercial"
+            },
+            {
+                "name": "Self-Pay",
+                "tag": "self pay"
+            }
         ]
     }
 }

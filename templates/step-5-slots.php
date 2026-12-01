@@ -10,8 +10,7 @@
       @click="selectedSlotId = slot.id"
     >
       <div class="mf-slot-main">
-        <div class="mf-slot-day-date">{{ formatSlotDate(slot) }}</div>
-        <div class="mf-slot-time">{{ formatSlotTime(slot) }}</div>
+        <div class="mf-slot-time">{{ formatSlotShort(slot) }}</div>
       </div>
 
       <div class="mf-slot-details">
