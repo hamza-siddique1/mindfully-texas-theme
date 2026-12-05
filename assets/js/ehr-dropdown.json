@@ -417,14 +417,6 @@
             }
         ],
         "insuranceTags": [
-            {
-                "name": "Aetna",
-                "tag": "commercial"
-            },
-            {
-                "name": "Self-Pay",
-                "tag": "self pay"
-            }
         ]
     }
 }
