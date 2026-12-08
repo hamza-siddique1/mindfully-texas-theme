@@ -676,6 +676,7 @@ const app = createApp({
         date: this.getSlotDateTime(slot).isoDate,
         time: this.getSlotDateTime(slot).time,
         clinician: (clinician?.name || '').split(',')[0].trim(),
+        session_id: this.sessionId,
 
         // For minors, first_name/last_name above are the child's; email/phone are the parent/guardian's
         ...(this.isMinor && {
